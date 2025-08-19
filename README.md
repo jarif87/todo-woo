@@ -29,8 +29,8 @@
 ## Installation
 1. **Clone the Repository**:
    ```
-   git clone https://github.com/yourusername/TodoWoo.git
-   cd todowoo
+   git clone https://github.com/jarif87/todo-woo.git
+   cd todo-woo
    ```
 2. **Set Up Virtual Environment:**
 ```
@@ -95,3 +95,4 @@ myproject/                 <-- main project path
 │   └── migrations/
 │       └── __init__.py
 ```
+
