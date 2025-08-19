@@ -1,0 +1,295 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    /* Align with base.html styling */
+    body {
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 100%);
+        font-family: 'Poppins', sans-serif;
+    }
+
+    .container {
+        background: transparent;
+        box-shadow: none;
+        padding: 20px;
+        margin-top: 0; /* Remove top margin */
+    }
+
+    h1, h2 {
+        color: #26a69a; /* Match base.html teal */
+        font-weight: 600;
+    }
+
+    .btn-primary, .btn-success, .btn-danger {
+        border-radius: 30px; /* Match base.html */
+        padding: 12px 24px;
+        transition: all 0.3s ease;
+        border: none;
+    }
+
+    .btn-primary {
+        background: #26a69a;
+    }
+    .btn-primary:hover {
+        background: #f57c00; /* Match base.html orange */
+        transform: scale(1.05);
+    }
+
+    .btn-success {
+        background: #10b981;
+    }
+    .btn-success:hover {
+        background: #059669;
+        transform: scale(1.05);
+    }
+
+    .btn-danger {
+        background: #ef4444;
+    }
+    .btn-danger:hover {
+        background: #dc2626;
+        transform: scale(1.05);
+    }
+
+    .task-card {
+        background: #ffffff;
+        border-radius: 15px; /* Match base.html */
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border-left: 4px solid #26a69a; /* Match teal */
+    }
+    .task-card.important {
+        border-left: 4px solid #f57c00; /* Match orange */
+    }
+    .task-card:hover {
+        transform: translateY(-3px); /* Match base.html hover */
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-control, .form-check-input {
+        border-radius: 15px; /* Match base.html */
+        border: 1px solid #d1d5db;
+        padding: 12px;
+    }
+    .form-control:focus {
+        border-color: #26a69a; /* Match teal */
+        box-shadow: 0 0 8px rgba(38, 166, 154, 0.3);
+    }
+    textarea.form-control {
+        resize: vertical;
+        min-height: 100px; /* Match base.html */
+        border-radius: 15px;
+    }
+
+    .alert {
+        border-radius: 15px; /* Match base.html */
+        background: #fff3e0; /* Match base.html danger */
+        border: 2px solid #f57c00;
+    }
+
+    .badge {
+        font-size: 0.9rem;
+        padding: 6px 12px;
+        border-radius: 12px;
+    }
+
+    /* Remove row top spacing */
+    .row {
+        margin-top: 0;
+    }
+
+    /* Checkbox styling (improved for clickability) */
+    .form-check {
+        padding-left: 1.8rem; /* Adjusted for better alignment */
+        margin-bottom: 0.75rem;
+    }
+    .form-check-input {
+        transform: scale(1); /* Normal size for better clickability */
+        margin-top: 0.3rem;
+        cursor: pointer;
+    }
+    .form-check-label {
+        font-size: 0.95rem; /* Slightly larger for readability */
+        color: #333; /* Match base.html */
+        cursor: pointer;
+    }
+
+    @keyframes slideIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .slide-in {
+        animation: slideIn 0.5s ease-out;
+    }
+</style>
+
+<div class="container slide-in">
+    {% if page == 'home' %}
+        <div class="row justify-content-center">
+            <div class="col-md-10 text-center slide-in">
+                <h1 class="display-4 fw-bold">Welcome to Todo Woo!</h1>
+                <p class="lead text-muted mb-4">Effortlessly manage your tasks with a clean and intuitive interface. Start organizing your life today!</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a role="button" class="btn btn-primary btn-lg px-5" href="{% url 'signupuser' %}">Get Started</a>
+                    {% if user.is_authenticated %}
+                        <a role="button" class="btn btn-outline-primary btn-lg px-5" href="{% url 'createtodo' %}">New Task</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+    {% elif page == 'currenttodos' %}
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <h1 class="fw-bold">{{ todos.count }} Active Task{{ todos.count|pluralize }}</h1>
+                <a role="button" class="btn btn-primary mb-4" href="{% url 'createtodo' %}">Add New Task</a>
+            </div>
+        </div>
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                {% if todos %}
+                    <div class="row row-cols-1 row-cols-md-3 g-4">
+                        {% for todo in todos %}
+                            <div class="col slide-in">
+                                <a href="{% url 'viewtodo' todo.id %}" class="text-decoration-none">
+                                    <div class="card task-card h-100 {% if todo.important %}important{% endif %}">
+                                        <div class="card-body">
+                                            <h5 class="card-title fw-bold text-dark">{{ todo.title }}</h5>
+                                            {% if todo.memo %}
+                                                <p class="card-text text-muted">{{ todo.memo|truncatechars:50 }}</p>
+                                            {% endif %}
+                                            <span class="badge bg-{% if todo.important %}danger{% else %}primary{% endif %}">
+                                                {% if todo.important %}Important{% else %}Normal{% endif %}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center slide-in">
+                        <h2 class="text-muted">You're all caught up! No active tasks.</h2>
+                        <a role="button" class="btn btn-primary mt-3" href="{% url 'createtodo' %}">Add New Task</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+    {% elif page == 'completedtodos' %}
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <h1 class="fw-bold">Completed Tasks</h1>
+            </div>
+        </div>
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                {% if todos %}
+                    <div class="row row-cols-1 row-cols-md-3 g-4">
+                        {% for todo in todos %}
+                            <div class="col slide-in">
+                                <a href="{% url 'viewtodo' todo.id %}" class="text-decoration-none">
+                                    <div class="card task-card h-100 {% if todo.important %}important{% endif %}">
+                                        <div class="card-body">
+                                            <h5 class="card-title fw-bold text-dark">{{ todo.title }}</h5>
+                                            <p class="card-text text-muted">Completed {{ todo.datecompleted|date:'M j Y H:i' }}</p>
+                                            <span class="badge bg-{% if todo.important %}danger{% else %}success{% endif %}">
+                                                {% if todo.important %}Important{% else %}Completed{% endif %}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center slide-in">
+                        <h2 class="text-muted">No completed tasks yet.</h2>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+    {% elif page == 'createtodo' or page == 'viewtodo' %}
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <h1 class="fw-bold">{{ page|title }} Task</h1>
+            </div>
+        </div>
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card task-card p-4 slide-in">
+                    {% if error %}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            {{ error }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endif %}
+                    <form method="POST" action="{% if page == 'viewtodo' %}{% url 'viewtodo' todo.id %}{% else %}{% url 'createtodo' %}{% endif %}">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="title" class="form-label fw-medium">Task Title</label>
+                            <input type="text" name="title" class="form-control" id="title" value="{% if page == 'viewtodo' %}{{ todo.title }}{% endif %}" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="memo" class="form-label fw-medium">Notes</label>
+                            <textarea name="memo" class="form-control" id="memo" rows="5" placeholder="Add your notes here...">{% if page == 'viewtodo' %}{{ todo.memo }}{% endif %}</textarea>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" name="important" class="form-check-input" id="important" {% if page == 'viewtodo' and todo.important %}checked{% endif %}>
+                            <label class="form-check-label" for="important">Mark as Important</label>
+                        </div>
+                        <div class="d-flex gap-2 mt-3">
+                            <button type="submit" class="btn btn-primary">Save</button>
+                            {% if page == 'viewtodo' %}
+                                {% if todo.datecompleted is None %}
+                                    <button type="button" class="btn btn-success" onclick="$('#complete-{{ todo.id }}').click()">Complete</button>
+                                {% endif %}
+                                <button type="button" class="btn btn-danger" onclick="$('#delete-{{ todo.id }}').click()">Delete</button>
+                            {% endif %}
+                        </div>
+                    </form>
+                    {% if page == 'viewtodo' %}
+                        {% if todo.datecompleted is None %}
+                            <form style="display: none;" method="POST" action="{% url 'completetodo' todo.id %}">
+                                {% csrf_token %}
+                                <button id="complete-{{ todo.id }}" type="submit">Complete</button>
+                            </form>
+                        {% endif %}
+                        <form style="display: none;" method="POST" action="{% url 'deletetodo' todo.id %}">
+                            {% csrf_token %}
+                            <button id="delete-{{ todo.id }}" type="submit">Delete</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% if todos %}
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="row row-cols-1 row-cols-md-3 g-4 mt-5">
+                    {% for todo in todos %}
+                        <div class="col slide-in">
+                            <a href="{% url 'viewtodo' todo.id %}" class="text-decoration-none">
+                                <div class="card task-card h-100 {% if todo.important %}important{% endif %}">
+                                    <div class="card-body">
+                                        <h5 class="card-title fw-bold text-dark">{{ todo.title }}</h5>
+                                        {% if todo.memo %}
+                                            <p class="card-text text-muted">{{ todo.memo|truncatechars:50 }}</p>
+                                        {% endif %}
+                                        <span class="badge bg-{% if todo.important %}danger{% else %}primary{% endif %}">
+                                            {% if todo.important %}Important{% else %}Normal{% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}
